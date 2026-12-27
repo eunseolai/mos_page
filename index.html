@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <meta name="response-upload-url" content="https://docs.google.com/forms/d/e/1FAIpQLSdNiiycgmvDCY98ouqps_wds5pVPnNrE1lrAxf3yySpnUMyBQ/viewform?usp=publish-editor">
   <title>음성 품질 평가</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="./app.js"></script>
@@ -79,8 +80,12 @@
 
   <template id="complete">
     <h1 tabindex="-1">평가에 참여해 주셔서 감사합니다.</h1>
-    <p>다운로드한 CSV 파일을 연구자에게 전달해 주세요.</p>
-    <button id="download-button">CSV 다운로드</button>
+    <p id="submission-instructions">다운로드한 CSV 파일을 연구자에게 전달해 주세요.</p>
+    <div class="completion-actions">
+      <button id="download-button" type="button">CSV 다운로드</button>
+      <a id="upload-link" class="button-link" target="_blank" rel="noopener noreferrer"
+         aria-describedby="submission-instructions" hidden>응답 파일 제출</a>
+    </div>
   </template>
 </body>
 </html>

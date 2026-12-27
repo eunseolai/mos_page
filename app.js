@@ -314,6 +314,17 @@ function beginTrial(current) {
 
 function complete() {
   show("complete");
+  const uploadUrl = document.querySelector('meta[name="response-upload-url"]')?.content.trim();
+  if (URL.canParse(uploadUrl)) {
+    const formUrl = new URL(uploadUrl);
+    if (formUrl.protocol === "https:" && !formUrl.username && !formUrl.password) {
+      const uploadLink = document.getElementById("upload-link");
+      uploadLink.href = formUrl.href;
+      uploadLink.hidden = false;
+      document.getElementById("submission-instructions").textContent =
+        "CSV를 내려받은 뒤 응답 파일 제출을 눌러 새 탭에서 파일을 첨부해 주세요.";
+    }
+  }
   document.getElementById("download-button").addEventListener("click", () => {
     const csvCell = (value) => `"${String(value).replaceAll('"', '""')}"`;
     const lines = [csvFields.join(","), ...session.responses.map((response) =>
