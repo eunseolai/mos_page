@@ -1,0 +1,10 @@
+# Local evaluation audio and data
+*.wav
+*.csv
+manifest.json
+/mos_evaluation/
+/results/
+
+# Python bytecode
+__pycache__/
+*.pyc

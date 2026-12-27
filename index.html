@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>음성 품질 평가</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main id="app" class="panel" aria-busy="true">
+    <p>평가 자료를 불러오는 중입니다.</p>
+    <noscript>평가를 시작하려면 브라우저에서 JavaScript를 사용하도록 설정해 주세요.</noscript>
+  </main>
+
+  <template id="welcome">
+    <h1>음성 품질 평가</h1>
+    <div class="intro">
+      <p>본 평가는 AI가 합성한 음성의 발화 스타일과 자연스러움을 평가하기 위한 연구입니다.</p>
+      <p>총 16개의 음성을 듣고 각 음성에 대해 두 가지 질문에 답해 주세요.</p>
+      <p>음성이 부자연스럽거나 일부 발음이 명확하지 않더라도 실제로 들리는 음성을 기준으로 평가해 주세요. 발화 스타일을 반드시 구분해야 한다는 부담 없이 응답해 주세요.</p>
+      <p>가능하면 조용한 환경에서 이어폰 또는 헤드폰을 사용해 주세요. 평가 중에는 음량을 일정하게 유지해 주세요.</p>
+      <p>예상 소요 시간은 약 4~6분입니다.</p>
+    </div>
+    <form id="start-form">
+      <label class="id-label" for="evaluator-id">평가자 ID</label>
+      <p class="hint" id="id-hint">연구자가 부여한 ID를 입력해 주세요. 실명이나 개인정보는 입력하지 마세요.</p>
+      <input id="evaluator-id" type="text" required autocomplete="off" spellcheck="false" aria-describedby="id-hint">
+      <section id="references" aria-labelledby="reference-heading">
+        <h2 id="reference-heading">참고 음성</h2>
+        <p class="hint">두 발화 스타일의 차이를 이해하기 위한 음성입니다. 점수는 수집하지 않습니다.</p>
+        <div class="reference-grid" id="reference-grid"></div>
+      </section>
+      <p class="hint" id="start-status" role="status"></p>
+      <button id="start-button" disabled>평가 시작</button>
+    </form>
+  </template>
+
+  <template id="trial">
+    <div class="progress-line">
+      <h1 id="trial-title" tabindex="-1"></h1>
+      <span id="progress-text"></span>
+    </div>
+    <progress id="progress" max="16" aria-label="평가 진행 상황"></progress>
+    <div id="trial-audio" class="trial-audio"></div>
+    <form id="response-form">
+      <fieldset>
+        <legend>Q1. 이 음성은 어떤 발화 방식에 더 가깝다고 느껴지나요?</legend>
+        <div class="choices styles">
+          <label><input type="radio" name="style" value="regular" required><span>일반적인 발화 (Regular)</span></label>
+          <label><input type="radio" name="style" value="whisper"><span>속삭이는 발화 (Whisper)</span></label>
+          <label><input type="radio" name="style" value="uncertain"><span>구분하기 어려움</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Q2. 이 음성은 얼마나 자연스럽게 들리나요?</legend>
+        <p class="hint">현재 음성 자체가 얼마나 자연스럽게 들리는지 평가해 주세요.</p>
+        <div class="choices scores">
+          <label><input type="radio" name="score" value="1" required><span><strong>1점</strong> 매우 부자연스러움</span></label>
+          <label><input type="radio" name="score" value="2"><span><strong>2점</strong> 부자연스러움</span></label>
+          <label><input type="radio" name="score" value="3"><span><strong>3점</strong> 보통</span></label>
+          <label><input type="radio" name="score" value="4"><span><strong>4점</strong> 자연스러움</span></label>
+          <label><input type="radio" name="score" value="5"><span><strong>5점</strong> 매우 자연스러움</span></label>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <p class="hint" id="next-status" role="status"></p>
+        <button id="next-button" disabled>다음</button>
+      </div>
+    </form>
+  </template>
+
+  <template id="break">
+    <h1 tabindex="-1">8 / 16 평가 완료</h1>
+    <p>잠시 쉬어도 좋습니다. 준비되면 평가를 계속해 주세요.</p>
+    <button id="continue-button">평가 계속하기</button>
+  </template>
+
+  <template id="complete">
+    <h1 tabindex="-1">평가에 참여해 주셔서 감사합니다.</h1>
+    <p>다운로드한 CSV 파일을 연구자에게 전달해 주세요.</p>
+    <button id="download-button">CSV 다운로드</button>
+  </template>
+</body>
+</html>
