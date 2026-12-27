@@ -13,8 +13,8 @@ FastSpeech2 기반 Regular/Whisper TTS에서 Gradient loss와 추론 단계 Mel 
 
 ## 음성 파일 및 manifest
 
-- 합성 WAV의 파일명은 `{speaker_id}_{model}_{style}.wav`입니다. 작업 폴더 아래의 `audio/` 폴더와 그 하위 폴더에서 재귀적으로 탐색합니다. 현재 WAV는 `mos_evaluation/baseline/audio/`와 `mos_evaluation/gradient/audio/`에 있습니다. 이번 평가의 화자는 **p091**, **p015**입니다.
-- 실제 사람이 발화한 참고 WAV의 기본 경로는 `reference/gt_regular.wav`와 `reference/gt_whisper.wav`입니다. `mos_evaluation/reference/`처럼 아래에 있는 `reference/` 폴더도 탐색합니다. 이번 평가는 연구자가 제공한 `p091_rainbow_01_regular.wav`와 `p091_rainbow_01_whisper.wav` 원본을 사용합니다.
+- 연구용 합성 WAV의 파일명은 `{speaker_id}_{model}_{style}.wav`입니다. 작업 폴더 아래의 `audio/` 폴더와 그 하위 폴더에서 재귀적으로 탐색합니다.
+- 실제 사람이 발화한 참고 WAV의 기본 경로는 `reference/gt_regular.wav`와 `reference/gt_whisper.wav`입니다. 하위 경로의 `reference/` 폴더도 탐색합니다.
 - 생성기는 브라우저에서 재생할 WAV의 경로, 길이와 파일 해시를 기록합니다. `audio/` 및 상위 폴더의 기존 합성 `manifest.csv`를 파일명으로 연결하고, 화자별 문장과 체크포인트, 학습 손실, 스타일 및 enhancement 설정을 대조합니다. 합성 당시의 절대 경로는 기록용입니다. 실제 재생에는 현재 파일의 상대 경로를 사용합니다. 합성 manifest가 없으면 문장과 합성 조건의 미검증 상태를 기록합니다.
 
 Python 3.12 이상을 권장합니다. 프로젝트 루트에서 다음 명령을 실행하면 마지막으로 생성한 평가 manifest의 화자 및 GT 경로를 사용해 다시 검증하고 생성합니다.
@@ -23,23 +23,26 @@ Python 3.12 이상을 권장합니다. 프로젝트 루트에서 다음 명령�
 python generate_manifest.py
 ```
 
-처음 생성하거나 화자 또는 GT 경로를 지정할 때는 다음 명령을 사용합니다.
+처음 생성하거나 화자 또는 GT 경로를 지정할 때는 아래 명령의 예시 ID와 참고 음성 경로를 실제 값으로 바꿉니다.
 
 ```sh
-python generate_manifest.py --speakers p091 p015 --reference-regular mos_evaluation/reference/p091_rainbow_01_regular.wav --reference-whisper mos_evaluation/reference/p091_rainbow_01_whisper.wav
+python generate_manifest.py --speakers SPEAKER_1 SPEAKER_2 --reference-regular reference/gt_regular.wav --reference-whisper reference/gt_whisper.wav
 ```
 
 누락, 중복, 읽기 실패 또는 합성 메타데이터 충돌이 있으면 오류를 출력하고 생성을 중단합니다. 실패 시 기존 manifest가 있으면 직전 버전이 남으므로 게시 전에 성공 메시지를 확인하세요.
 
 ## 실행 및 게시
 
+검증한 로컬 `manifest.json`으로 익명 공개본을 생성합니다.
+
 ```sh
-python -m http.server 8000
+python prepare_public_evaluation.py
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-브라우저에서 [로컬 평가 페이지](http://localhost:8000/)를 엽니다. `manifest.json`은 HTTP로 읽으므로 HTML 파일을 직접 여는 대신 서버 주소로 접속합니다.
+생성기는 무작위 음성 ID를 부여하고 `evaluation.json`과 `clips/`에 공개본을 만듭니다. 음성 데이터는 바이트 단위로 복사하며 추가 WAV 메타데이터가 발견되면 생성을 중단합니다. 같은 음성 세트와 로컬 정답표를 사용하면 기존 공개 ID를 재사용합니다. 평가 중 재개를 지원하려면 공개 ID와 주소를 유지하세요. [로컬 평가 페이지](http://127.0.0.1:8000/)
 
-외부 평가에는 GitHub Pages 등의 정적 호스팅을 사용합니다. 호스팅의 게시 폴더에 `index.html`, `style.css`, `app.js`, `manifest.json`과 manifest가 참조하는 합성 WAV 16개 및 GT WAV 2개를 같은 상대 경로로 복사합니다. 게시 폴더의 URL로 평가 페이지와 음성 재생을 확인한 뒤, 외부 평가자에게 그 URL과 각자의 평가자 ID를 전달합니다. 연구용 원본 합성 manifest, 평가 대상 외 WAV 및 응답 CSV는 게시 폴더에서 제외합니다.
+GitHub Pages에 필요한 파일은 `index.html`, `style.css`, `app.js`, `evaluation.json`, `clips/`입니다. 음원의 공개 재배포 권한을 확인한 뒤 이 파일들을 게시 브랜치에서 같은 상대 경로로 제공하세요. `manifest.json`, `.mos-private/`, 원본 WAV 및 응답 CSV는 연구자 PC에서 관리합니다. `.gitignore`가 이 로컬 자료를 공개본에서 제외합니다.
 
 ## 평가 진행 및 재개
 
@@ -57,6 +60,8 @@ python -m http.server 8000
 python analyze_results.py
 ```
 
+익명 CSV의 `dataset_id`와 `clip_id`는 `.mos-private/<dataset_id>.json`에서 원본 음성으로 연결됩니다. 분석기는 로컬 `manifest.json`에서 실험 조건을 읽고 스타일 정오답을 계산합니다. `--key-dir`과 `--manifest`로 해당 평가의 정답표 디렉터리와 원본 manifest를 지정할 수 있습니다. 이전 형식의 평가 CSV도 읽을 수 있습니다.
+
 기본적으로 같은 폴더에 다음 파일을 저장합니다. 입력 폴더와 출력 폴더는 `--results-dir`, `--output-dir`로 지정할 수 있습니다.
 
 | 파일 | 내용 |
@@ -72,6 +77,6 @@ python analyze_results.py
 
 ## Blind test와 저장 범위
 
-평가 화면은 음성을 `Audio 01` 등의 번호로 표시합니다. 모델, 화자, 실제 스타일, 원문 및 채점 결과는 화면에 표시하지 않습니다. 정적 호스팅에서 제공하는 파일 경로와 manifest는 페이지 소스나 브라우저 개발자 도구에서 확인할 수 있고, 내려받은 CSV에는 분석용 실험 조건이 들어 있습니다.
+평가 화면은 음성을 `Audio 01` 등의 번호로 표시합니다. 공개 manifest와 다운로드 CSV는 익명 음성 ID를 사용합니다. 실험 조건과 채점 결과는 연구자 PC에서 분석할 때 연결합니다. 공개 URL을 아는 사람은 익명 음성 파일을 내려받을 수 있습니다.
 
 평가자 ID와 manifest 버전별로 순서와 응답을 브라우저의 `localStorage`에 보관합니다. 브라우저의 사이트 데이터 삭제, 기기나 프로필 변경, 접속 출처 변경 및 manifest의 데이터셋 변경은 재개에 영향을 줍니다. 서버에 응답을 자동 전송하는 기능은 없습니다. 평가 결과는 소규모 탐색 실험의 기술통계로 해석합니다.

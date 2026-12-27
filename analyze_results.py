@@ -8,6 +8,7 @@ import itertools
 import json
 import math
 from pathlib import Path
+import re
 import statistics
 import sys
 
@@ -21,6 +22,11 @@ FIELDS = (
     "evaluator_id", "presentation_order", "audio_filename", "speaker_id", "model",
     "training_loss", "enhancement_applied", "target_style", "predicted_style",
     "naturalness_score", "style_correct", "audio_duration_seconds", "response_time_seconds",
+    "playback_count", "timestamp",
+)
+BLIND_FIELDS = (
+    "evaluator_id", "dataset_id", "presentation_order", "clip_id", "predicted_style",
+    "naturalness_score", "audio_duration_seconds", "response_time_seconds",
     "playback_count", "timestamp",
 )
 PAIRS = (
@@ -52,15 +58,49 @@ def load_samples(path):
     return by_name, sorted(speakers)
 
 
-def read_csvs(folder, diagnostics):
+def join_blind_response(row, samples, key_dir, source_dataset_id, keys):
+    dataset_id = row["dataset_id"]
+    clip_id = row["clip_id"]
+    if not re.fullmatch(r"[0-9a-f]{32}", dataset_id):
+        raise ValueError(f"dataset_id 형식 오류: {dataset_id!r}")
+    if not re.fullmatch(r"clip_[0-9a-f]{32}", clip_id):
+        raise ValueError(f"clip_id 형식 오류: {clip_id!r}")
+    if dataset_id not in keys:
+        key_path = key_dir / f"{dataset_id}.json"
+        key = json.loads(key_path.read_text(encoding="utf-8-sig"))
+        if key["source_dataset_id"] != source_dataset_id:
+            raise ValueError(f"{dataset_id}: 이 정답표에 해당하는 로컬 manifest를 지정하세요.")
+        mapping = key["clips"]
+        if (not isinstance(mapping, dict) or not all(
+            re.fullmatch(r"clip_[0-9a-f]{32}", clip) for clip in mapping
+        ) or sorted(mapping.values()) != sorted(samples)):
+            raise ValueError(f"{dataset_id}: 로컬 정답표의 익명 ID와 원본 음성이 일치하지 않습니다.")
+        keys[dataset_id] = mapping
+    filename = keys[dataset_id].get(clip_id)
+    if filename is None:
+        raise ValueError(f"로컬 정답표에 없는 음성: {clip_id}")
+    sample = samples[filename]
+    return {
+        **row,
+        **{field: str(sample[field]) for field in (
+            "audio_filename", "speaker_id", "model", "training_loss",
+            "enhancement_applied", "target_style",
+        )},
+        "style_correct": str(int(row["predicted_style"] == sample["target_style"])),
+    }
+
+
+def read_csvs(folder, diagnostics, samples, key_dir, source_dataset_id):
     files = sorted(path for path in folder.glob("*.csv") if path.name not in OUTPUT_CSVS)
     rows = []
+    keys = {}
     for path in files:
         try:
             with path.open(encoding="utf-8-sig", newline="") as stream:
                 reader = csv.DictReader(stream, strict=True)
-                if (len(reader.fieldnames or []) != len(set(reader.fieldnames or []))
-                        or not set(FIELDS).issubset(reader.fieldnames or ())):
+                header = reader.fieldnames or []
+                blind = set(BLIND_FIELDS).issubset(header)
+                if len(header) != len(set(header)) or (not blind and not set(FIELDS).issubset(header)):
                     diagnostics.append(f"오류 {path.name}: 필수 열 누락 또는 열 이름 중복")
                     continue
                 file_evaluators = set()
@@ -72,6 +112,13 @@ def read_csvs(folder, diagnostics):
                         continue
                     if row["evaluator_id"].strip():
                         file_evaluators.add(row["evaluator_id"])
+                    if blind:
+                        try:
+                            row = join_blind_response(row, samples, key_dir, source_dataset_id, keys)
+                        except (OSError, ValueError, KeyError, TypeError) as exc:
+                            diagnostics.append(f"오류 {location}: 익명 응답 연결 실패: {exc}")
+                            rows.append((path.name, location, None))
+                            continue
                     rows.append((path.name, location, row))
                 if len(file_evaluators) > 1:
                     diagnostics.append(f"경고 {path.name}: 한 파일에 여러 평가자 ID가 있습니다: "
@@ -337,6 +384,7 @@ def write_csv(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=ROOT / "manifest.json")
+    parser.add_argument("--key-dir", type=Path, default=ROOT / ".mos-private")
     parser.add_argument("--results-dir", type=Path, default=ROOT / "results")
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
@@ -344,7 +392,8 @@ def main():
     diagnostics = []
     try:
         samples, speakers = load_samples(args.manifest)
-        raw, files = read_csvs(args.results_dir, diagnostics)
+        source_dataset_id = json.loads(args.manifest.read_text(encoding="utf-8-sig")).get("dataset_id")
+        raw, files = read_csvs(args.results_dir, diagnostics, samples, args.key_dir, source_dataset_id)
         rows, evaluators = valid_responses(raw, samples, diagnostics)
         summary, comparisons, matrices = aggregate(rows)
         message = report(rows, evaluators, speakers, samples, len(raw), files, diagnostics,

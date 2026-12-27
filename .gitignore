@@ -1,7 +1,11 @@
 # Local evaluation audio and data
 *.wav
+!/clips/clip_*.wav
+!/clips/reference-regular.wav
+!/clips/reference-whisper.wav
 *.csv
 manifest.json
+/.mos-private/
 /mos_evaluation/
 /results/
 

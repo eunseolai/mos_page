@@ -1,0 +1,96 @@
+{
+  "kind": "tts-mos-public-v1",
+  "dataset_id": "e674d73ee0c2408cbf05ba5ec62e5993",
+  "references": {
+    "regular": {
+      "path": "clips/reference-regular.wav",
+      "audio_duration_seconds": 12.520875
+    },
+    "whisper": {
+      "path": "clips/reference-whisper.wav",
+      "audio_duration_seconds": 12.815833333333334
+    }
+  },
+  "samples": [
+    {
+      "clip_id": "clip_03b495be91ed4c22b9504c79242a3899",
+      "path": "clips/clip_03b495be91ed4c22b9504c79242a3899.wav",
+      "audio_duration_seconds": 3.01859410430839
+    },
+    {
+      "clip_id": "clip_08fb99f3f2f949b6a6f6d0890c36a9cd",
+      "path": "clips/clip_08fb99f3f2f949b6a6f6d0890c36a9cd.wav",
+      "audio_duration_seconds": 3.5874829931972787
+    },
+    {
+      "clip_id": "clip_0a1e12b0b8174fbd9d02d8e1467e3afc",
+      "path": "clips/clip_0a1e12b0b8174fbd9d02d8e1467e3afc.wav",
+      "audio_duration_seconds": 3.5874829931972787
+    },
+    {
+      "clip_id": "clip_0d31c7562d864dc1938d178ec640d940",
+      "path": "clips/clip_0d31c7562d864dc1938d178ec640d940.wav",
+      "audio_duration_seconds": 2.995374149659864
+    },
+    {
+      "clip_id": "clip_15e73166c6e1470bba39c9cd84306ab7",
+      "path": "clips/clip_15e73166c6e1470bba39c9cd84306ab7.wav",
+      "audio_duration_seconds": 4.4117913832199545
+    },
+    {
+      "clip_id": "clip_402954e574f44ac49cc9be761a0b0737",
+      "path": "clips/clip_402954e574f44ac49cc9be761a0b0737.wav",
+      "audio_duration_seconds": 3.2043537414965986
+    },
+    {
+      "clip_id": "clip_44293ad3df22442f98b245ff1f4bd079",
+      "path": "clips/clip_44293ad3df22442f98b245ff1f4bd079.wav",
+      "audio_duration_seconds": 4.3769614512471655
+    },
+    {
+      "clip_id": "clip_50ec3547e71d4096a84112a9ccad2540",
+      "path": "clips/clip_50ec3547e71d4096a84112a9ccad2540.wav",
+      "audio_duration_seconds": 3.2043537414965986
+    },
+    {
+      "clip_id": "clip_52905815ee584eb981026e1a8f379575",
+      "path": "clips/clip_52905815ee584eb981026e1a8f379575.wav",
+      "audio_duration_seconds": 4.3769614512471655
+    },
+    {
+      "clip_id": "clip_595a1748604349f0b5421dafe3f2cf94",
+      "path": "clips/clip_595a1748604349f0b5421dafe3f2cf94.wav",
+      "audio_duration_seconds": 3.1230839002267574
+    },
+    {
+      "clip_id": "clip_6b505045155b4cbb81d28115667e39c3",
+      "path": "clips/clip_6b505045155b4cbb81d28115667e39c3.wav",
+      "audio_duration_seconds": 3.5874829931972787
+    },
+    {
+      "clip_id": "clip_6f8fe500e90b42129822aa7585cc06b7",
+      "path": "clips/clip_6f8fe500e90b42129822aa7585cc06b7.wav",
+      "audio_duration_seconds": 2.995374149659864
+    },
+    {
+      "clip_id": "clip_9121af81703a4b58b01ad6571dd99a86",
+      "path": "clips/clip_9121af81703a4b58b01ad6571dd99a86.wav",
+      "audio_duration_seconds": 3.01859410430839
+    },
+    {
+      "clip_id": "clip_ec9ca15d7ff541bdb549f2a895f7a7af",
+      "path": "clips/clip_ec9ca15d7ff541bdb549f2a895f7a7af.wav",
+      "audio_duration_seconds": 3.5874829931972787
+    },
+    {
+      "clip_id": "clip_ed646230fa0b4a44badca6cee71417f8",
+      "path": "clips/clip_ed646230fa0b4a44badca6cee71417f8.wav",
+      "audio_duration_seconds": 3.1230839002267574
+    },
+    {
+      "clip_id": "clip_f7b17882373f44819ae3fe30523a78a0",
+      "path": "clips/clip_f7b17882373f44819ae3fe30523a78a0.wav",
+      "audio_duration_seconds": 4.4117913832199545
+    }
+  ]
+}

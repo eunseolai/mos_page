@@ -5,9 +5,8 @@ const size = 16;
 const styles = ["regular", "whisper"];
 const labels = ["실제 사람의 일반적인 발화", "실제 사람의 속삭이는 발화"];
 const csvFields = [
-  "evaluator_id", "presentation_order", "audio_filename", "speaker_id", "model",
-  "training_loss", "enhancement_applied", "target_style", "predicted_style",
-  "naturalness_score", "style_correct", "audio_duration_seconds", "response_time_seconds",
+  "evaluator_id", "dataset_id", "presentation_order", "clip_id", "predicted_style",
+  "naturalness_score", "audio_duration_seconds", "response_time_seconds",
   "playback_count", "timestamp",
 ];
 
@@ -25,7 +24,7 @@ function show(template) {
 }
 
 function keyFor(id) {
-  return JSON.stringify(["tts-mos-v1", dataset.dataset_id, id]);
+  return JSON.stringify(["tts-mos-blind-v1", dataset.dataset_id, id]);
 }
 
 function shuffledOrder(id) {
@@ -287,16 +286,11 @@ function beginTrial(current) {
     const confirmedAt = Date.now();
     const response = {
       evaluator_id: session.id,
+      dataset_id: dataset.dataset_id,
       presentation_order: index + 1,
-      audio_filename: sample.audio_filename,
-      speaker_id: sample.speaker_id,
-      model: sample.model,
-      training_loss: sample.training_loss,
-      enhancement_applied: sample.enhancement_applied,
-      target_style: sample.target_style,
+      clip_id: sample.clip_id,
       predicted_style: style,
       naturalness_score: Number(score),
-      style_correct: Number(style === sample.target_style),
       audio_duration_seconds: sample.audio_duration_seconds.toFixed(6),
       response_time_seconds: (Math.max(0, confirmedAt - enteredAt) / 1000).toFixed(3),
       playback_count: playbackCount,
@@ -338,13 +332,17 @@ function complete() {
 
 async function load() {
   try {
-    const response = await fetch("./manifest.json", { cache: "no-cache" });
+    const response = await fetch("./evaluation.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("manifest");
     dataset = await response.json();
     const validAudio = (audio) => audio && typeof audio.path === "string" &&
       Number.isFinite(audio.audio_duration_seconds) && audio.audio_duration_seconds > 0;
-    if (dataset.kind !== "tts-mos-evaluation-v1" || !dataset.dataset_id ||
-        dataset.samples?.length !== size || !dataset.samples.every(validAudio) ||
+    const clipIdFormat = /^clip_[0-9a-f]{32}$/;
+    const validSample = (sample) => validAudio(sample) && clipIdFormat.test(sample.clip_id)
+      && sample.path === `clips/${sample.clip_id}.wav`;
+    if (dataset.kind !== "tts-mos-public-v1" || !/^[0-9a-f]{32}$/.test(dataset.dataset_id) ||
+        dataset.samples?.length !== size || !dataset.samples.every(validSample) ||
+        new Set(dataset.samples.map((sample) => sample.clip_id)).size !== size ||
         !styles.every((style) => validAudio(dataset.references?.[style]))) {
       throw new Error("manifest");
     }
